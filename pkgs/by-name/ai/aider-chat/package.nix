@@ -8,9 +8,7 @@
   portaudio,
   playwright-driver,
   nix-update-script,
-}:
-
-let
+}: let
   # dont support python 3.13 (Aider-AI/aider#3037)
   python3Packages = python312Packages;
 
@@ -34,7 +32,7 @@ let
 
     pythonRelaxDeps = true;
 
-    build-system = with python3Packages; [ setuptools-scm ];
+    build-system = with python3Packages; [setuptools-scm];
 
     dependencies = with python3Packages; [
       aiohappyeyeballs
@@ -138,7 +136,7 @@ let
       python-dateutil
     ];
 
-    buildInputs = [ portaudio ];
+    buildInputs = [portaudio];
 
     nativeCheckInputs = [
       python3Packages.pytestCheckHook
@@ -156,30 +154,33 @@ let
       "tests/scrape/test_scrape.py"
       # Expected 'mock' to have been called once
       "tests/help/test_help.py"
+      # sample code
+      "tests/fixtures/sample-code-base"
     ];
 
-    disabledTests = [
-      # Tests require network
-      "test_urls"
-      "test_get_commit_message_with_custom_prompt"
-      # FileNotFoundError
-      "test_get_commit_message"
-      # Expected 'launch_gui' to have been called once
-      "test_browser_flag_imports_streamlit"
-      # AttributeError
-      "test_simple_send_with_retries"
-      # Expected 'check_version' to have been called once
-      "test_main_exit_calls_version_check"
-      # AssertionError: assert 2 == 1
-      "test_simple_send_non_retryable_error"
-    ]
-    ++ lib.optionals stdenv.hostPlatform.isDarwin [
-      # Tests fails on darwin
-      "test_dark_mode_sets_code_theme"
-      "test_default_env_file_sets_automatic_variable"
-      # FileNotFoundError: [Errno 2] No such file or directory: 'vim'
-      "test_pipe_editor"
-    ];
+    disabledTests =
+      [
+        # Tests require network
+        "test_urls"
+        "test_get_commit_message_with_custom_prompt"
+        # FileNotFoundError
+        "test_get_commit_message"
+        # Expected 'launch_gui' to have been called once
+        "test_browser_flag_imports_streamlit"
+        # AttributeError
+        "test_simple_send_with_retries"
+        # Expected 'check_version' to have been called once
+        "test_main_exit_calls_version_check"
+        # AssertionError: assert 2 == 1
+        "test_simple_send_non_retryable_error"
+      ]
+      ++ lib.optionals stdenv.hostPlatform.isDarwin [
+        # Tests fails on darwin
+        "test_dark_mode_sets_code_theme"
+        "test_default_env_file_sets_automatic_variable"
+        # FileNotFoundError: [Errno 2] No such file or directory: 'vim'
+        "test_pipe_editor"
+      ];
 
     makeWrapperArgs = [
       "--set"
@@ -217,25 +218,22 @@ let
     };
 
     passthru = {
-      withOptional =
-        {
-          withAll ? false,
-          withPlaywright ? withAll,
-          withBrowser ? withAll,
-          withHelp ? withAll,
-          withBedrock ? withAll,
-          ...
-        }:
+      withOptional = {
+        withAll ? false,
+        withPlaywright ? withAll,
+        withBrowser ? withAll,
+        withHelp ? withAll,
+        withBedrock ? withAll,
+        ...
+      }:
         aider-chat.overridePythonAttrs (
           {
             pname,
             dependencies,
             makeWrapperArgs,
-            propagatedBuildInputs ? [ ],
+            propagatedBuildInputs ? [],
             ...
-          }:
-
-          {
+          }: {
             pname =
               pname
               + lib.optionalString withPlaywright "-playwright"
@@ -251,7 +249,7 @@ let
               ++ lib.optionals withBedrock aider-chat.optional-dependencies.bedrock;
 
             propagatedBuildInputs =
-              propagatedBuildInputs ++ lib.optionals withPlaywright [ playwright-driver.browsers ];
+              propagatedBuildInputs ++ lib.optionals withPlaywright [playwright-driver.browsers];
 
             makeWrapperArgs =
               makeWrapperArgs
@@ -292,4 +290,4 @@ let
     };
   };
 in
-aider-chat
+  aider-chat
